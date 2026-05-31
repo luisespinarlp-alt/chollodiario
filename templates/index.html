@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{% if cat_title %}{{ cat_title }} — ChollosDiario{% else %}ChollosDiario — Los mejores chollos del día{% endif %}{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      {% if cat_title %}
+        <h1>{{ cat_title }}</h1>
+        <p>Ofertas seleccionadas y verificadas automáticamente</p>
+      {% else %}
+        <h1>Los mejores chollos del día</h1>
+        <p>{{ stats.today }} ofertas nuevas hoy &nbsp;&middot;&nbsp; {{ stats.total }} chollos activos &nbsp;&middot;&nbsp; Actualizado cada hora</p>
+      {% endif %}
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-val">{{ stats.today }}</span>
+        <span class="stat-label">Hoy</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-val">{{ stats.total }}</span>
+        <span class="stat-label">Activos</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <span class="stat-val">3</span>
+        <span class="stat-label">Fuentes</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if flash_deals %}
+<section class="section section--accent">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-tag section-tag--hot">Destacados</span>
+        <h2 class="section-title">Mejores descuentos</h2>
+      </div>
+    </div>
+    <div class="deals-grid deals-grid--3">
+      {% for deal in flash_deals %}
+        {% include "_deal_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if top_deals %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-tag">Mejor valorados</span>
+        <h2 class="section-title">Más recomendados</h2>
+      </div>
+    </div>
+    <div class="deals-grid deals-grid--3">
+      {% for deal in top_deals %}
+        {% include "_deal_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title-group">
+        <h2 class="section-title">Todos los chollos</h2>
+      </div>
+      <div class="filter-bar">
+        <a href="/" class="filter-btn {% if not request.path.startswith('/fuente') and not request.path.startswith('/categoria') %}active{% endif %}">Todos</a>
+        <a href="/fuente/amazon" class="filter-btn {% if '/fuente/amazon' in request.path %}active{% endif %}">Amazon</a>
+        <a href="/fuente/booking" class="filter-btn {% if '/fuente/booking' in request.path %}active{% endif %}">Booking</a>
+        <a href="/fuente/pccomponentes" class="filter-btn {% if '/fuente/pccomponentes' in request.path %}active{% endif %}">PcComponentes</a>
+      </div>
+    </div>
+
+    {% if deals %}
+      <div class="deals-grid">
+        {% for deal in deals %}
+          {% include "_deal_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <h3>Sin chollos en esta categoría</h3>
+        <p>El bot busca nuevas ofertas cada hora. Vuelve pronto.</p>
+        <a href="/" class="btn-primary">Ver todos los chollos</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container cta-inner">
+    <div class="cta-text">
+      <h2>Recibe los chollos antes que nadie</h2>
+      <p>Únete a nuestro canal de Telegram y recibe las mejores ofertas al instante.</p>
+    </div>
+    <a href="https://t.me/chollodiario" target="_blank" class="btn-cta">
+      Unirse al canal
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</section>
+
+{% endblock %}

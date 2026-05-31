@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Los mejores chollos del día en Amazon, Booking y PcComponentes. Ofertas actualizadas cada hora.">
+  <title>{% block title %}ChollosDiario — Los mejores chollos del día{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      ChollosDiario
+    </a>
+    <nav class="nav">
+      <a href="/" class="nav-link {% if active_cat == 'todos' %}active{% endif %}">Todos</a>
+      {% for key, label in categories.items() %}
+      <a href="/categoria/{{ key }}" class="nav-link {% if active_cat == key %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a href="https://t.me/chollodiario" target="_blank" class="btn-header">
+      Telegram
+    </a>
+  </div>
+</header>
+
+<main class="main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="logo logo--footer">ChollosDiario</a>
+      <p>Ofertas seleccionadas automáticamente. Actualizadas cada hora.</p>
+    </div>
+    <div class="footer-col">
+      <p class="footer-heading">Fuentes</p>
+      <a href="/fuente/amazon">Amazon</a>
+      <a href="/fuente/booking">Booking</a>
+      <a href="/fuente/pccomponentes">PcComponentes</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-heading">Categorías</p>
+      {% for key, label in categories.items() %}
+      <a href="/categoria/{{ key }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="footer-col">
+      <p class="footer-heading">Canales</p>
+      <a href="https://t.me/chollodiario" target="_blank">Telegram</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <p>© 2026 ChollosDiario &nbsp;&middot;&nbsp; Algunos enlaces son de afiliado. Los precios pueden variar.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

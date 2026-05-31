@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ deal.title[:60] }} — ChollosDiario{% endblock %}
+
+{% block content %}
+<div class="container deal-detail-wrap">
+
+  <nav class="breadcrumb">
+    <a href="/">Inicio</a>
+    <span class="bc-sep">/</span>
+    <a href="/categoria/{{ deal.category }}">{{ categories.get(deal.category, deal.category) }}</a>
+    <span class="bc-sep">/</span>
+    <span>{{ deal.title[:45] }}...</span>
+  </nav>
+
+  <div class="deal-detail">
+    <div class="detail-media">
+      {% if deal.image_url %}
+        <img src="{{ deal.image_url }}" alt="{{ deal.title }}" class="detail-img">
+      {% endif %}
+      {% if deal.discount_pct >= 30 %}
+        <div class="detail-discount-badge">-{{ deal.discount_pct }}%</div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <span class="source-tag source-tag--{{ deal.source }}">{{ deal.source }}</span>
+
+      <h1 class="detail-title">{{ deal.title }}</h1>
+
+      {% if deal.rating and deal.rating > 0 %}
+      <div class="detail-rating">
+        <div class="stars-bar stars-bar--lg">
+          <div class="stars-fill" style="width: {{ (deal.rating / 5 * 100)|int }}%"></div>
+        </div>
+        <strong>{{ "%.1f"|format(deal.rating) }}</strong> / 5
+        {% if deal.reviews_count %}
+          &nbsp;&middot;&nbsp; {{ deal.reviews_count|int }} reseñas
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="detail-prices">
+        {% if deal.original_price and deal.original_price > deal.sale_price %}
+          <div class="detail-price-row">
+            <span class="detail-price-orig">€{{ "%.2f"|format(deal.original_price) }}</span>
+            <span class="detail-price-sale">€{{ "%.2f"|format(deal.sale_price) }}</span>
+            <span class="detail-discount-tag">-{{ deal.discount_pct }}%</span>
+          </div>
+        {% else %}
+          <span class="detail-price-sale">€{{ "%.2f"|format(deal.sale_price) }}</span>
+        {% endif %}
+      </div>
+
+      {% if deal.saving and deal.saving > 0 %}
+        <div class="detail-saving">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Ahorras <strong>€{{ "%.2f"|format(deal.saving) }}</strong> con este chollo
+        </div>
+      {% endif %}
+
+      {% if deal.description %}
+        <p class="detail-desc">{{ deal.description }}</p>
+      {% endif %}
+
+      <a href="{{ deal.affiliate_url }}" target="_blank" rel="nofollow noopener" class="btn-deal-lg">
+        Ver oferta en {{ deal.source|capitalize }}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+
+      <p class="affiliate-note">Enlace de afiliado — no pagas más por usarlo.</p>
+    </div>
+  </div>
+
+  {% if related %}
+  <section class="related-section">
+    <h2 class="section-title">Ofertas relacionadas</h2>
+    <div class="deals-grid deals-grid--4">
+      {% for deal in related %}
+        {% include "_deal_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
