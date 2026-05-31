@@ -89,7 +89,7 @@ def fetch_deals(min_discount: int = 30, max_results: int = 5) -> list[dict]:
             "affiliate_id": config.BOOKING_AFFILIATE_ID,
         })
         url = f"https://distribution-xml.booking.com/2.9/json/hotels?{params}"
-        ctx = ssl.create_default_context()
+        ctx = ssl.create_default_context(cafile=__import__("certifi").where())
         with urllib.request.urlopen(url, timeout=10, context=ctx) as r:
             data = json.loads(r.read())
 

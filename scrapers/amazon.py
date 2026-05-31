@@ -90,7 +90,7 @@ def _pa_api_request(payload: dict) -> dict | None:
         },
         method="POST",
     )
-    ctx = ssl.create_default_context()
+    ctx = ssl.create_default_context(cafile=__import__("certifi").where())
     try:
         with urllib.request.urlopen(req, timeout=10, context=ctx) as r:
             return json.loads(r.read())

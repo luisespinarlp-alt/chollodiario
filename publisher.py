@@ -46,19 +46,26 @@ def _format_message(deal: dict) -> str:
         if reviews:
             stars += f" ({reviews:,} reseñas)"
 
-    price_line = f"🏷️ Ahora: *€{sale:.2f}*"
+    def _esc(text: str) -> str:
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    title_esc = _esc(deal['title'])
+    url     = _esc(url)
+    web_url = _esc(web_url)
+
+    price_line = f"🏷️ Ahora: <b>€{sale:.2f}</b>"
     if orig and orig > sale:
         saving = orig - sale
         price_line = (
-            f"💰 Antes: ~~€{orig:.2f}~~\n"
-            f"🏷️ Ahora: *€{sale:.2f}* (-{discount}%)\n"
-            f"💸 Ahorras: *€{saving:.2f}*"
+            f"💰 Antes: <s>€{orig:.2f}</s>\n"
+            f"🏷️ Ahora: <b>€{sale:.2f}</b> (-{discount}%)\n"
+            f"💸 Ahorras: <b>€{saving:.2f}</b>"
         )
 
     lines = [
-        f"{src_emoji} *CHOLLO {cat_emoji}*",
+        f"{src_emoji} <b>CHOLLO {cat_emoji}</b>",
         "",
-        f"*{deal['title']}*",
+        f"<b>{title_esc}</b>",
     ]
     if stars:
         lines.append(stars)
@@ -66,10 +73,10 @@ def _format_message(deal: dict) -> str:
         "",
         price_line,
         "",
-        f"👉 [Ver oferta]({url})",
-        f"🌐 [Más chollos]({web_url})",
+        f'👉 <a href="{url}">Ver oferta</a>',
+        f'🌐 <a href="{web_url}">Más chollos</a>',
         "",
-        f"📢 @chollodiario",
+        f"📢 @SuperChollosDiarios",
     ]
     return "\n".join(lines)
 
@@ -85,31 +92,28 @@ def _send_telegram(text: str, image_url: str = "") -> bool:
     ctx.check_hostname = False
     ctx.verify_mode    = ssl.CERT_NONE
 
-    try:
-        if image_url:
-            payload = json.dumps({
-                "chat_id":    channel,
-                "photo":      image_url,
-                "caption":    text,
-                "parse_mode": "Markdown",
-            }).encode()
-            endpoint = f"https://api.telegram.org/bot{token}/sendPhoto"
-        else:
-            payload = json.dumps({
-                "chat_id":              channel,
-                "text":                 text,
-                "parse_mode":           "Markdown",
-                "disable_web_page_preview": False,
-            }).encode()
-            endpoint = f"https://api.telegram.org/bot{token}/sendMessage"
-
-        req = urllib.request.Request(
-            endpoint, data=payload,
+    def _send(endpoint: str, payload: dict) -> bool:
+        data = json.dumps(payload).encode()
+        req  = urllib.request.Request(
+            endpoint, data=data,
             headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(req, timeout=10, context=ctx) as r:
-            result = json.loads(r.read())
-            return result.get("ok", False)
+            return json.loads(r.read()).get("ok", False)
+
+    try:
+        if image_url:
+            try:
+                return _send(
+                    f"https://api.telegram.org/bot{token}/sendPhoto",
+                    {"chat_id": channel, "photo": image_url, "caption": text, "parse_mode": "HTML"},
+                )
+            except Exception:
+                pass  # imagen inválida — caer a texto
+        return _send(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            {"chat_id": channel, "text": text, "parse_mode": "HTML", "disable_web_page_preview": False},
+        )
     except Exception as e:
         log.warning(f"Telegram send error: {e}")
         return False

@@ -83,6 +83,7 @@ def _demo_deals() -> list[dict]:
 
 def _parse_feed(feed_content: str, min_discount: int, max_results: int) -> list[dict]:
     deals = []
+    csv.field_size_limit(10 ** 6)
     reader = csv.DictReader(io.StringIO(feed_content), delimiter=";")
     for row in reader:
         try:
@@ -119,7 +120,7 @@ def fetch_deals(min_discount: int = 30, max_results: int = 10) -> list[dict]:
         return _demo_deals()
 
     try:
-        ctx = ssl.create_default_context()
+        ctx = ssl.create_default_context(cafile=__import__("certifi").where())
         with urllib.request.urlopen(
             config.TRADEDOUBLER_FEED_URL, timeout=15, context=ctx
         ) as r:
