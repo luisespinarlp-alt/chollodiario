@@ -12,7 +12,7 @@ import os
 import config
 import database
 import publisher
-from scrapers import amazon, booking, pccomponentes
+from scrapers import amazon, booking, pccomponentes, chollometro
 
 # ── Logging ────────────────────────────────────────────────────
 _log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot.log")
@@ -27,7 +27,8 @@ def fetch_and_store() -> int:
     new_deals = 0
 
     sources = [
-        ("Amazon",         amazon.fetch_deals,         config.MIN_DISCOUNT_PCT, config.MAX_DEALS_PER_RUN),
+        ("Chollometro",    chollometro.fetch_deals,     config.MIN_DISCOUNT_PCT, config.MAX_DEALS_PER_RUN),
+        ("Amazon",         amazon.fetch_deals,          config.MIN_DISCOUNT_PCT, config.MAX_DEALS_PER_RUN),
         ("Booking",        booking.fetch_deals,         20,                      5),
         ("PcComponentes",  pccomponentes.fetch_deals,   config.MIN_DISCOUNT_PCT, config.MAX_DEALS_PER_RUN),
     ]
