@@ -23,7 +23,8 @@ TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID", "@chollodiario")
 
 # Web
 FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY", "dev-secret-key")
-BASE_URL         = os.getenv("BASE_URL", "http://localhost:5001")
+_vercel_url = os.getenv("VERCEL_URL", "")
+BASE_URL = os.getenv("BASE_URL") or (f"https://{_vercel_url}" if _vercel_url else "http://localhost:5001")
 PORT             = int(os.getenv("PORT", 5001))
 
 # Bot settings
